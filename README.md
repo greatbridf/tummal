@@ -89,7 +89,7 @@ You can override parsed values if needed:
 make -C dist fedora VERSION=0.1.0 FEDORA_RELEASE=2
 ```
 
-Both packages install `/usr/bin/tummal`, the `tummal` Python package under `site-packages`, and `examples/tummal.conf` as documentation (without overwriting `/etc/tummal.conf`). The Fedora RPM also installs and registers `tummal.service`.
+Both packages install `/usr/bin/tummal`, the `tummal` Python package under `/usr/share/tummal/tummal`, and `examples/tummal.conf` as documentation (without overwriting `/etc/tummal.conf`). Installing to `/usr/share/tummal` avoids pinning the package to a single Python minor version (e.g. `python(abi) = 3.14`). The Fedora RPM also installs and registers `tummal.service`.
 
 ## Project layout and modules
 

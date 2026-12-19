@@ -7,7 +7,6 @@ License:        MIT
 Source0:        %{name}-%{version}.tar.gz
 
 BuildArch:      noarch
-BuildRequires:  python3-devel
 BuildRequires:  systemd-rpm-macros
 Requires:       python3
 Requires:       iproute
@@ -24,8 +23,8 @@ addresses) from a simple declarative configuration file using iproute2.
 
 %install
 install -D -m 0755 bin/tummal %{buildroot}%{_bindir}/tummal
-install -d %{buildroot}%{python3_sitelib}/tummal
-cp -a tummal/. %{buildroot}%{python3_sitelib}/tummal/
+install -d %{buildroot}%{_datadir}/tummal/tummal
+cp -a tummal/. %{buildroot}%{_datadir}/tummal/tummal/
 install -D -m 0644 misc/tummal.service %{buildroot}%{_unitdir}/tummal.service
 
 %post
@@ -40,7 +39,7 @@ install -D -m 0644 misc/tummal.service %{buildroot}%{_unitdir}/tummal.service
 %files
 %doc examples/tummal.conf
 %{_bindir}/tummal
-%{python3_sitelib}/tummal/
+%{_datadir}/tummal/
 %{_unitdir}/tummal.service
 
 %changelog

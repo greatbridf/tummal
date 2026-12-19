@@ -12,13 +12,10 @@ source="$pkgname-$pkgver.tar.gz"
 subpackages="$pkgname-doc $pkgname-openrc"
 
 package() {
-	local sitelib
-	sitelib="$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')"
-
 	install -Dm755 "$builddir/bin/tummal" \
 		"$pkgdir/usr/bin/tummal"
-	install -d "$pkgdir/$sitelib/tummal"
-	cp -a "$builddir/tummal/." "$pkgdir/$sitelib/tummal/"
+	install -d "$pkgdir/usr/share/tummal/tummal"
+	cp -a "$builddir/tummal/." "$pkgdir/usr/share/tummal/tummal/"
 	install -Dm755 "$builddir/misc/tummal.initd" \
 		"$pkgdir/etc/init.d/tummal"
 	install -Dm644 "$builddir/examples/tummal.conf" \
