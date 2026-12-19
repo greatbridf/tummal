@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Executable launcher for tummal.
+
+When run from a source checkout, prepends the repository root to ``sys.path``
+so the ``tummal`` package can be imported without installation.
+"""
+
+from pathlib import Path
+import sys
+
+# Allow running directly from a source checkout without installing.
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if (_REPO_ROOT / "tummal").is_dir() and str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from tummal.cli import main  # noqa: E402
+
+if __name__ == "__main__":
+    raise SystemExit(main())
