@@ -4,10 +4,11 @@ DIST_DIR   := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 BUILD_DIR  ?= $(DIST_DIR)/build
 
 # Derive VERSION and RELEASE from git tags:
-#   - HEAD on a tag:   version=<tag>, release=0
+#   - HEAD on a tag:   version=<tag>, fedora_release=0, alpine_pkgver=<tag>, alpine_pkgrel=0
 #   - HEAD after tag:  version=<closest tag>, fedora_release=<commits>.<hash> (spec appends %{?dist}),
-#                      alpine_pkgrel=<commits> (abuild requires an integer)
-#   - No tag found:    version=0.0.0, fedora_release=<commits>.<hash>, alpine_pkgrel=<commits>
+#                      alpine_pkgver=<closest tag>_p<commits>, alpine_pkgrel=0
+#   - No tag found:    version=0.0.0, fedora_release=<commits>.<hash>,
+#                      alpine_pkgver=0.0.0_p<commits>, alpine_pkgrel=0
 GIT_DESCRIBE := $(shell git -C "$(REPO_ROOT)" describe --tags --long 2>/dev/null)
 ifneq ($(GIT_DESCRIBE),)
   GIT_TAG        := $(shell printf '%s\n' '$(GIT_DESCRIBE)' | sed 's/-[0-9]*-g[0-9a-f]*$$//')
@@ -16,10 +17,12 @@ ifneq ($(GIT_DESCRIBE),)
   VERSION        ?= $(patsubst v%,%,$(GIT_TAG))
   ifeq ($(GIT_DISTANCE),0)
     FEDORA_RELEASE ?= 0
+    ALPINE_PKGVER  ?= $(VERSION)
     ALPINE_PKGREL  ?= 0
   else
     FEDORA_RELEASE ?= $(GIT_DISTANCE).$(GIT_HASH)
-    ALPINE_PKGREL  ?= $(GIT_DISTANCE)
+    ALPINE_PKGVER  ?= $(VERSION)_p$(GIT_DISTANCE)
+    ALPINE_PKGREL  ?= 0
   endif
 else
   GIT_TAG        :=
@@ -27,7 +30,8 @@ else
   GIT_HASH       := $(shell git -C "$(REPO_ROOT)" rev-parse --short HEAD 2>/dev/null)
   VERSION        ?= 0.0.0
   FEDORA_RELEASE ?= $(if $(GIT_HASH),$(GIT_DISTANCE).$(GIT_HASH),0)
-  ALPINE_PKGREL  ?= $(GIT_DISTANCE)
+  ALPINE_PKGVER  ?= $(if $(filter-out 0,$(GIT_DISTANCE)),$(VERSION)_p$(GIT_DISTANCE),$(VERSION))
+  ALPINE_PKGREL  ?= 0
 endif
 
 TARBALL := $(BUILD_DIR)/$(NAME)-$(VERSION).tar.gz
@@ -35,7 +39,7 @@ TARBALL := $(BUILD_DIR)/$(NAME)-$(VERSION).tar.gz
 RPM_TOPDIR       := $(BUILD_DIR)/rpmbuild
 ALPINE_BUILD_DIR := $(BUILD_DIR)/alpine
 
-.PHONY: all fedora fedora-prep fedora-srpm alpine tarball show-version clean
+.PHONY: all fedora fedora-prep fedora-srpm alpine alpine-prep tarball show-version clean
 
 all: fedora alpine
 
@@ -45,6 +49,7 @@ show-version:
 	@echo "git_hash=$(if $(GIT_HASH),$(GIT_HASH),<none>)"
 	@echo "version=$(VERSION)"
 	@echo "fedora_release=$(FEDORA_RELEASE)"
+	@echo "alpine_pkgver=$(ALPINE_PKGVER)"
 	@echo "alpine_pkgrel=$(ALPINE_PKGREL)"
 
 tarball:
@@ -78,14 +83,18 @@ fedora: fedora-prep
 		-ba "$(RPM_TOPDIR)/SPECS/$(NAME).spec"
 	@echo "Built RPMs under: $(RPM_TOPDIR)/RPMS"
 
-alpine: tarball
-	@command -v abuild >/dev/null 2>&1 || { \
-		echo "error: abuild not found (install alpine-sdk on Alpine)" >&2; exit 1; }
+alpine-prep: tarball
 	rm -rf "$(ALPINE_BUILD_DIR)"
 	mkdir -p "$(ALPINE_BUILD_DIR)"
 	cp "$(TARBALL)" "$(ALPINE_BUILD_DIR)/"
-	sed -e "s/@PKGVER@/$(VERSION)/g" -e "s/@PKGREL@/$(ALPINE_PKGREL)/g" \
+	sed -e "s/@PKGVER@/$(ALPINE_PKGVER)/g" \
+		-e "s/@PKGREL@/$(ALPINE_PKGREL)/g" \
+		-e "s/@SRCVER@/$(VERSION)/g" \
 		"$(DIST_DIR)/alpine/APKBUILD.in" > "$(ALPINE_BUILD_DIR)/APKBUILD"
+
+alpine: alpine-prep
+	@command -v abuild >/dev/null 2>&1 || { \
+		echo "error: abuild not found (install alpine-sdk on Alpine)" >&2; exit 1; }
 	cd "$(ALPINE_BUILD_DIR)" && abuild checksum && abuild -r
 
 clean:

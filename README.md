@@ -75,9 +75,9 @@ rc-service tummal start
 
 `dist/Makefile` derives the package version and release from git tags:
 
-- HEAD on a tag: `version=<tag>` (leading `v` stripped), `release=0`
-- HEAD after a tag: `version=<closest tag>`, Fedora `release=<commits>.<hash>%{?dist}` (Alpine `pkgrel=<commits>`)
-- No tag found: `version=0.0.0`, Fedora `release=<commits>.<hash>%{?dist}` (Alpine `pkgrel=<commits>`)
+- HEAD on a tag: `version=<tag>` (leading `v` stripped), `release=0` (`pkgrel=0` on Alpine)
+- HEAD after a tag: `version=<closest tag>`, Fedora `release=<commits>.<hash>%{?dist}`; Alpine `pkgver=<closest tag>_p<commits>`, `pkgrel=0`
+- No tag found: `version=0.0.0`, Fedora `release=<commits>.<hash>%{?dist}`; Alpine `pkgver=0.0.0_p<commits>`, `pkgrel=0`
 
 ```sh
 make -C dist show-version

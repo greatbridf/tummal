@@ -8,7 +8,8 @@ arch="noarch"
 license="MIT"
 depends="python3 iproute2"
 options="!check"
-source="$pkgname-$pkgver.tar.gz"
+source="$pkgname-@SRCVER@.tar.gz"
+builddir="$srcdir/$pkgname-@SRCVER@"
 subpackages="$pkgname-doc $pkgname-openrc"
 
 package() {
