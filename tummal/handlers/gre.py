@@ -13,9 +13,9 @@ def configure_gre(cfg: IfaceConfig, *, dry_run: bool = False) -> None:
     ttl = cfg.get_single("ttl")
     key = cfg.get_single("key")
     mtu = cfg.get_single("mtu")
-    multicast = cfg.get_single("multicast") or "on"
+    multicast = cfg.get_single("multicast")
 
-    if multicast not in {"on", "off"}:
+    if multicast is not None and multicast not in {"on", "off"}:
         raise ConfigError(
             f"line {cfg.line_no}: iface gre {cfg.name!r} invalid multicast value "
             f"{multicast!r} (expected 'on' or 'off')"
@@ -46,7 +46,8 @@ def configure_gre(cfg: IfaceConfig, *, dry_run: bool = False) -> None:
         run_ip(["link", "set", cfg.name, "mtu", mtu], dry_run=dry_run, check=True)
 
     run_ip(["link", "set", cfg.name, "up"], dry_run=dry_run, check=True)
-    run_ip(["link", "set", cfg.name, "multicast", multicast], dry_run=dry_run, check=True)
+    if multicast is not None:
+        run_ip(["link", "set", cfg.name, "multicast", multicast], dry_run=dry_run, check=True)
 
     for values in cfg.get_multi("addr"):
         run_ip(addr_add_args(cfg.name, values), dry_run=dry_run, check=True)

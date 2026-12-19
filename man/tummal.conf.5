@@ -64,9 +64,8 @@ Interface MTU set via
 .Ic ip link set .
 .It Ic multicast Cm on | off
 Optional.
-Multicast flag on the tunnel interface.
-Defaults to
-.Cm on .
+Explicitly set the multicast flag on the tunnel interface.
+Left unchanged if omitted.
 .El
 .El
 .Sh FILES
@@ -83,6 +82,7 @@ iface gre gre1
     local 1.1.1.1
     remote 1.1.1.2
     addr 2.2.2.1/32 peer 2.2.2.2
+    multicast on
 .Ed
 .Sh SEE ALSO
 .Xr ip-address 8 ,

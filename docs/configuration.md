@@ -12,6 +12,7 @@ iface gre gre1
 	local 1.1.1.1
 	remote 1.1.1.2
 	addr 2.2.2.1/32 peer 2.2.2.2
+	multicast on
 ```
 
 ## Supported interface types
@@ -32,4 +33,4 @@ Existing interfaces with the same name are deleted and recreated on apply.
 - `ttl <value>` (optional): GRE TTL passed to `ip link add`.
 - `key <value>` (optional): GRE key passed to `ip link add`.
 - `mtu <value>` (optional): interface MTU set via `ip link set`.
-- `multicast <on|off>` (optional, default `on`): multicast flag on the tunnel interface.
+- `multicast <on|off>` (optional): explicitly set the multicast flag on the tunnel interface; left unchanged if omitted.
