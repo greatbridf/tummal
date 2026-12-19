@@ -1,0 +1,90 @@
+.Dd December 19, 2026
+.Dt TUMMAL.CONF 5
+.Os
+.Sh NAME
+.Nm tummal.conf
+.Nd configuration file format for tummal
+.Sh DESCRIPTION
+.Nm
+defines network interfaces and tunnels applied by
+.Xr tummal 8 .
+Each block begins with an
+.Ic iface
+header specifying an interface type and name, followed by indented
+key-value directives.
+Blank lines and comments beginning with
+.Sq #
+are ignored.
+.Sh SYNTAX
+.Bd -literal -offset indent
+iface <type> <name>
+    <option> <value...>
+.Ed
+.Sh INTERFACE TYPES
+.Bl -tag -width Ds
+.It Ic lo
+Loopback interface address configuration.
+Before calling
+.Ic ip addr add ,
+.Xr tummal 8
+inspects currently assigned addresses and skips entries that are already
+present.
+.Bl -tag -width Ds
+.It Ic addr Ar args...
+Required, repeatable.
+Arguments passed to
+.Ic ip addr add Ar args... Ic dev Ar name .
+.El
+.It Ic gre
+GRE tunnel interface.
+Existing interfaces with the same name are deleted and recreated before
+applying options and addresses.
+.Bl -tag -width Ds
+.It Ic local Ar addr
+Required.
+Local underlay address.
+.It Ic remote Ar addr
+Required.
+Remote underlay address.
+.It Ic addr Ar args...
+Optional, repeatable.
+Addresses assigned after bringing the link up (for example,
+.Li 2.2.2.1/32 peer 2.2.2.2 ) .
+.It Ic ttl Ar value
+Optional.
+GRE TTL passed to
+.Ic ip link add .
+.It Ic key Ar value
+Optional.
+GRE key passed to
+.Ic ip link add .
+.It Ic mtu Ar value
+Optional.
+Interface MTU set via
+.Ic ip link set .
+.It Ic multicast Cm on | off
+Optional.
+Multicast flag on the tunnel interface.
+Defaults to
+.Cm on .
+.El
+.El
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa /etc/tummal.conf
+Default configuration file path.
+.El
+.Sh EXAMPLES
+.Bd -literal -offset indent
+iface lo lo
+    addr 2.2.2.1/24
+
+iface gre gre1
+    local 1.1.1.1
+    remote 1.1.1.2
+    addr 2.2.2.1/32 peer 2.2.2.2
+.Ed
+.Sh SEE ALSO
+.Xr ip-address 8 ,
+.Xr ip-link 8 ,
+.Xr tummal 8

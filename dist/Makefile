@@ -54,7 +54,7 @@ show-version:
 
 tarball:
 	@mkdir -p "$(BUILD_DIR)/$(NAME)-$(VERSION)"
-	cp -a "$(REPO_ROOT)/bin" "$(REPO_ROOT)/tummal" "$(REPO_ROOT)/misc" "$(REPO_ROOT)/examples" \
+	cp -a "$(REPO_ROOT)/bin" "$(REPO_ROOT)/tummal" "$(REPO_ROOT)/misc" "$(REPO_ROOT)/man" "$(REPO_ROOT)/examples" \
 		"$(BUILD_DIR)/$(NAME)-$(VERSION)/"
 	COPYFILE_DISABLE=1 tar \
 		--exclude='__pycache__' --exclude='*.py[cod]' \

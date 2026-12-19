@@ -19,6 +19,10 @@ package() {
 	cp -a "$builddir/tummal/." "$pkgdir/usr/share/tummal/tummal/"
 	install -Dm755 "$builddir/misc/tummal.initd" \
 		"$pkgdir/etc/init.d/tummal"
+	install -Dm644 "$builddir/man/tummal.8" \
+		"$pkgdir/usr/share/man/man8/tummal.8"
+	install -Dm644 "$builddir/man/tummal.conf.5" \
+		"$pkgdir/usr/share/man/man5/tummal.conf.5"
 	install -Dm644 "$builddir/examples/tummal.conf" \
 		"$pkgdir/usr/share/doc/$pkgname/tummal.conf"
 }

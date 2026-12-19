@@ -26,6 +26,8 @@ install -D -m 0755 bin/tummal %{buildroot}%{_bindir}/tummal
 install -d %{buildroot}%{_datadir}/tummal/tummal
 cp -a tummal/. %{buildroot}%{_datadir}/tummal/tummal/
 install -D -m 0644 misc/tummal.service %{buildroot}%{_unitdir}/tummal.service
+install -D -m 0644 man/tummal.8 %{buildroot}%{_mandir}/man8/tummal.8
+install -D -m 0644 man/tummal.conf.5 %{buildroot}%{_mandir}/man5/tummal.conf.5
 
 %post
 %systemd_post tummal.service
@@ -41,6 +43,8 @@ install -D -m 0644 misc/tummal.service %{buildroot}%{_unitdir}/tummal.service
 %{_bindir}/tummal
 %{_datadir}/tummal/
 %{_unitdir}/tummal.service
+%{_mandir}/man8/tummal.8*
+%{_mandir}/man5/tummal.conf.5*
 
 %changelog
 * Fri Dec 18 2026 Tummal Maintainers <devnull@example.com> - %{tummal_version}-%{tummal_release}

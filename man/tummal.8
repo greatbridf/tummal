@@ -1,0 +1,64 @@
+.Dd December 19, 2026
+.Dt TUMMAL 8
+.Os
+.Sh NAME
+.Nm tummal
+.Nd configure network interfaces and tunnels from a declarative file
+.Sh SYNOPSIS
+.Nm
+.Op Fl h
+.Op Fl c Ar file
+.Op Fl n
+.Sh DESCRIPTION
+.Nm
+reads interface and tunnel definitions from a configuration file and applies
+them using
+.Xr ip 8 .
+It uses only the Python 3 standard library and requires
+.Xr ip 8
+(from iproute2) at runtime unless
+.Fl n
+is specified.
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl c Ar file , Fl Fl config Ar file
+Path to the configuration file.
+Defaults to
+.Pa /etc/tummal.conf .
+.It Fl n , Fl Fl dry-run
+Print the
+.Xr ip 8
+commands that would be executed without modifying any interfaces.
+.It Fl h , Fl Fl help
+Display a short usage summary and exit.
+.El
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa /etc/tummal.conf
+Default configuration file.
+.El
+.Sh EXIT STATUS
+.Bl -tag -width Ds
+.It 0
+Success.
+.It 1
+Runtime error, such as a missing
+.Xr ip 8
+command or a failed command invocation.
+.It 2
+Configuration syntax or validation error.
+.El
+.Sh EXAMPLES
+Preview commands for the example configuration without making changes:
+.Bd -literal -offset indent
+tummal -n -c /usr/share/doc/tummal/tummal.conf
+.Ed
+.Pp
+Apply the default configuration:
+.Bd -literal -offset indent
+tummal
+.Ed
+.Sh SEE ALSO
+.Xr tummal.conf 5 ,
+.Xr ip 8
