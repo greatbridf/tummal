@@ -1,0 +1,14 @@
+[Unit]
+Description=Tummal tunnel configurator
+Documentation=file:///etc/tummal.conf
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/etc/tummal.conf
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/tummal -c /etc/tummal.conf
+
+[Install]
+WantedBy=multi-user.target
