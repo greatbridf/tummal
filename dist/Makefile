@@ -17,7 +17,7 @@ TARBALL := $(BUILD_DIR)/$(NAME)-$(VERSION).tar.gz
 RPM_TOPDIR       := $(BUILD_DIR)/rpmbuild
 ALPINE_BUILD_DIR := $(BUILD_DIR)/alpine
 
-.PHONY: all fedora alpine tarball show-version clean
+.PHONY: all fedora fedora-prep fedora-srpm alpine tarball show-version clean
 
 all: fedora alpine
 
@@ -35,16 +35,24 @@ tarball:
 		-czf "$(TARBALL)" -C "$(BUILD_DIR)" "$(NAME)-$(VERSION)"
 	rm -rf "$(BUILD_DIR)/$(NAME)-$(VERSION)"
 
-fedora: tarball
-	@command -v rpmbuild >/dev/null 2>&1 || { \
-		echo "error: rpmbuild not found (install rpm-build on Fedora)" >&2; exit 1; }
+fedora-prep: tarball
 	mkdir -p "$(RPM_TOPDIR)/BUILD" "$(RPM_TOPDIR)/RPMS" \
 		"$(RPM_TOPDIR)/SOURCES" "$(RPM_TOPDIR)/SPECS" "$(RPM_TOPDIR)/SRPMS"
 	cp "$(TARBALL)" "$(RPM_TOPDIR)/SOURCES/"
-	cp "$(DIST_DIR)/fedora/$(NAME).spec" "$(RPM_TOPDIR)/SPECS/"
+	sed -e "s/%{tummal_version}/$(VERSION)/g" -e "s/%{tummal_release}/$(FEDORA_RELEASE)/g" \
+		"$(DIST_DIR)/fedora/$(NAME).spec" > "$(RPM_TOPDIR)/SPECS/$(NAME).spec"
+
+fedora-srpm: fedora-prep
+	@command -v rpmbuild >/dev/null 2>&1 || { \
+		echo "error: rpmbuild not found (install rpm-build on Fedora)" >&2; exit 1; }
 	rpmbuild --define "_topdir $(RPM_TOPDIR)" \
-		--define "tummal_version $(VERSION)" \
-		--define "tummal_release $(FEDORA_RELEASE)" \
+		-bs "$(RPM_TOPDIR)/SPECS/$(NAME).spec"
+	@echo "Built SRPMs under: $(RPM_TOPDIR)/SRPMS"
+
+fedora: fedora-prep
+	@command -v rpmbuild >/dev/null 2>&1 || { \
+		echo "error: rpmbuild not found (install rpm-build on Fedora)" >&2; exit 1; }
+	rpmbuild --define "_topdir $(RPM_TOPDIR)" \
 		-ba "$(RPM_TOPDIR)/SPECS/$(NAME).spec"
 	@echo "Built RPMs under: $(RPM_TOPDIR)/RPMS"
 

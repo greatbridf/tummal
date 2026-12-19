@@ -77,8 +77,9 @@ rc-service tummal start
 
 ```sh
 make -C dist show-version
-make -C dist fedora   # requires rpm-build
-make -C dist alpine   # requires alpine-sdk
+make -C dist fedora-srpm  # exports SRPM for remote builds; requires rpm-build
+make -C dist fedora       # requires rpm-build
+make -C dist alpine       # requires alpine-sdk
 make -C dist clean
 ```
 
