@@ -31,7 +31,9 @@ tarball:
 	@mkdir -p "$(BUILD_DIR)/$(NAME)-$(VERSION)"
 	cp -a "$(REPO_ROOT)/bin" "$(REPO_ROOT)/tummal" "$(REPO_ROOT)/misc" "$(REPO_ROOT)/examples" \
 		"$(BUILD_DIR)/$(NAME)-$(VERSION)/"
-	tar --exclude='__pycache__' --exclude='*.py[cod]' \
+	COPYFILE_DISABLE=1 tar \
+		--exclude='__pycache__' --exclude='*.py[cod]' \
+		--exclude='._*' --exclude='.DS_Store' \
 		-czf "$(TARBALL)" -C "$(BUILD_DIR)" "$(NAME)-$(VERSION)"
 	rm -rf "$(BUILD_DIR)/$(NAME)-$(VERSION)"
 
