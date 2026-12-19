@@ -1,0 +1,32 @@
+#!/sbin/openrc-run
+
+name="tummal"
+description="Tummal tunnel configurator"
+
+cfgfile="${TUMMAL_CONFIG:-/etc/tummal.conf}"
+command="/usr/bin/tummal"
+command_args="-c $cfgfile"
+
+depend() {
+	need net
+	after firewall
+	use logger
+}
+
+start_pre() {
+	if [ ! -f "$cfgfile" ]; then
+		eerror "Configuration file $cfgfile does not exist"
+		return 1
+	fi
+}
+
+start() {
+	ebegin "Starting $name"
+	"$command" $command_args
+	eend $?
+}
+
+stop() {
+	# Oneshot configurator; no persistent daemon to stop.
+	return 0
+}

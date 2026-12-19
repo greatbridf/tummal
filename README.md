@@ -52,12 +52,23 @@ iface gre gre1
 
 Existing GRE interfaces with the same name are deleted and recreated on apply.
 
-## Systemd service
+## Service files
+
+### systemd (Fedora and other systemd distros)
 
 `misc/tummal.service` runs `/usr/bin/tummal -c /etc/tummal.conf` as a `oneshot` service (`RemainAfterExit=yes`) after `network-online.target`, skipped if `/etc/tummal.conf` does not exist.
 
 ```sh
 sudo systemctl enable --now tummal.service
+```
+
+### OpenRC (Alpine)
+
+`misc/tummal.initd` is installed to `/etc/init.d/tummal` by the `tummal-openrc` subpackage. It runs after `net` (and `firewall`), checks that `/etc/tummal.conf` (or `$TUMMAL_CONFIG`) exists, and applies the configuration on start.
+
+```sh
+rc-update add tummal default
+rc-service tummal start
 ```
 
 ## Packaging
