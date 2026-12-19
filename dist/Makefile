@@ -3,14 +3,32 @@ REPO_ROOT  := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 DIST_DIR   := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 BUILD_DIR  ?= $(DIST_DIR)/build
 
-# Derive VERSION and RELEASE from the nearest git tag (e.g. v0.1.0 or v0.1.0-2).
-GIT_TAG        := $(shell git -C "$(REPO_ROOT)" describe --tags --abbrev=0 2>/dev/null)
-RAW_VER        := $(patsubst v%,%,$(if $(GIT_TAG),$(GIT_TAG),0.0.0))
-TAG_PARTS      := $(subst -, ,$(RAW_VER))
-VERSION        ?= $(firstword $(TAG_PARTS))
-TAG_REL        := $(word 2,$(TAG_PARTS))
-FEDORA_RELEASE ?= $(if $(TAG_REL),$(TAG_REL),1)
-ALPINE_PKGREL  ?= $(if $(TAG_REL),$(TAG_REL),0)
+# Derive VERSION and RELEASE from git tags:
+#   - HEAD on a tag:   version=<tag>, release=0
+#   - HEAD after tag:  version=<closest tag>, fedora_release=<commits>.<hash> (spec appends %{?dist}),
+#                      alpine_pkgrel=<commits> (abuild requires an integer)
+#   - No tag found:    version=0.0.0, fedora_release=<commits>.<hash>, alpine_pkgrel=<commits>
+GIT_DESCRIBE := $(shell git -C "$(REPO_ROOT)" describe --tags --long 2>/dev/null)
+ifneq ($(GIT_DESCRIBE),)
+  GIT_TAG        := $(shell printf '%s\n' '$(GIT_DESCRIBE)' | sed 's/-[0-9]*-g[0-9a-f]*$$//')
+  GIT_DISTANCE   := $(shell printf '%s\n' '$(GIT_DESCRIBE)' | sed 's/.*-\([0-9]*\)-g[0-9a-f]*$$/\1/')
+  GIT_HASH       := $(shell printf '%s\n' '$(GIT_DESCRIBE)' | sed 's/.*-g\([0-9a-f]*\)$$/\1/')
+  VERSION        ?= $(patsubst v%,%,$(GIT_TAG))
+  ifeq ($(GIT_DISTANCE),0)
+    FEDORA_RELEASE ?= 0
+    ALPINE_PKGREL  ?= 0
+  else
+    FEDORA_RELEASE ?= $(GIT_DISTANCE).$(GIT_HASH)
+    ALPINE_PKGREL  ?= $(GIT_DISTANCE)
+  endif
+else
+  GIT_TAG        :=
+  GIT_DISTANCE   := $(shell git -C "$(REPO_ROOT)" rev-list --count HEAD 2>/dev/null || echo 0)
+  GIT_HASH       := $(shell git -C "$(REPO_ROOT)" rev-parse --short HEAD 2>/dev/null)
+  VERSION        ?= 0.0.0
+  FEDORA_RELEASE ?= $(if $(GIT_HASH),$(GIT_DISTANCE).$(GIT_HASH),0)
+  ALPINE_PKGREL  ?= $(GIT_DISTANCE)
+endif
 
 TARBALL := $(BUILD_DIR)/$(NAME)-$(VERSION).tar.gz
 
@@ -23,6 +41,8 @@ all: fedora alpine
 
 show-version:
 	@echo "git_tag=$(if $(GIT_TAG),$(GIT_TAG),<none>)"
+	@echo "git_distance=$(GIT_DISTANCE)"
+	@echo "git_hash=$(if $(GIT_HASH),$(GIT_HASH),<none>)"
 	@echo "version=$(VERSION)"
 	@echo "fedora_release=$(FEDORA_RELEASE)"
 	@echo "alpine_pkgrel=$(ALPINE_PKGREL)"
