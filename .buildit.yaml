@@ -1,0 +1,7 @@
+distros:
+  rpm:
+    prep_cmd: "make -C dist fedora-prep"
+    recipe_subdir: "dist/build/rpmbuild"
+  apk:
+    prep_cmd: "make -C dist alpine-prep"
+    recipe_subdir: "dist/build/alpine"
